@@ -36,6 +36,7 @@
 #include "../libfdata/libfdata_list_element.h"
 
 int fdata_test_list_element_element_value_free_function_return_value = 1;
+int fdata_test_list_element_read_element_data_return_value           = 1;
 
 /* Test element value free function
  * Returns 1 if successful or -1 on error
@@ -48,6 +49,57 @@ int fdata_test_list_element_element_value_free_function(
 	FDATA_TEST_UNREFERENCED_PARAMETER( error )
 
 	return( fdata_test_list_element_element_value_free_function_return_value );
+}
+
+/* Reads element data
+ * Callback function for the list
+ * Returns 1 if successful or -1 on error
+ */
+int fdata_test_list_element_read_element_data(
+     intptr_t *data_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+     intptr_t *file_io_handle,
+     libfdata_list_element_t *list_element,
+     libfdata_cache_t *cache,
+     int element_data_file_index FDATA_TEST_ATTRIBUTE_UNUSED,
+     off64_t element_data_offset FDATA_TEST_ATTRIBUTE_UNUSED,
+     size64_t element_data_size FDATA_TEST_ATTRIBUTE_UNUSED,
+     uint32_t element_data_flags FDATA_TEST_ATTRIBUTE_UNUSED,
+     uint8_t read_flags FDATA_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error )
+{
+	static int test_element_value = 1;
+	static char *function         = "fdata_test_list_element_read_element_data";
+
+	FDATA_TEST_UNREFERENCED_PARAMETER( data_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( element_data_file_index )
+	FDATA_TEST_UNREFERENCED_PARAMETER( element_data_offset )
+	FDATA_TEST_UNREFERENCED_PARAMETER( element_data_size )
+	FDATA_TEST_UNREFERENCED_PARAMETER( element_data_flags )
+	FDATA_TEST_UNREFERENCED_PARAMETER( read_flags )
+
+	if( fdata_test_list_element_read_element_data_return_value != 1 )
+	{
+		return( fdata_test_list_element_read_element_data_return_value );
+	}
+	if( libfdata_list_element_set_element_value(
+	     list_element,
+	     file_io_handle,
+	     cache,
+	     (intptr_t *) &test_element_value,
+	     (int (*)(intptr_t **, libcerror_error_t **)) &fdata_test_list_element_element_value_free_function,
+	     0,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set list element value.",
+		 function );
+
+		return( -1 );
+	}
+	return( 1 );
 }
 
 #if defined( __GNUC__ ) && !defined( LIBFDATA_DLL_IMPORT )
@@ -1940,6 +1992,23 @@ int fdata_test_list_element_set_mapped_size(
 	libcerror_error_free(
 	 &error );
 
+	result = libfdata_list_element_set_mapped_size(
+	          list_element,
+	          (size64_t) INT64_MAX + 1,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfdata_list_element_free(
@@ -2006,6 +2075,7 @@ int fdata_test_list_element_get_element_value(
      void )
 {
 	libcerror_error_t *error              = NULL;
+	libfdata_cache_t *cache               = NULL;
 	libfdata_list_t *list                 = NULL;
 	libfdata_list_element_t *list_element = NULL;
 	intptr_t *element_value               = NULL;
@@ -2013,12 +2083,30 @@ int fdata_test_list_element_get_element_value(
 
 	/* Initialize test
 	 */
+	result = libfdata_cache_initialize(
+	          &cache,
+	          16,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "cache",
+	 cache );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libfdata_list_initialize(
 	          &list,
 	          NULL,
 	          NULL,
 	          NULL,
-	          NULL,
+	          &fdata_test_list_element_read_element_data,
 	          NULL,
 	          0,
 	          &error );
@@ -2055,14 +2143,70 @@ int fdata_test_list_element_get_element_value(
 	 "error",
 	 error );
 
+	result = libfdata_list_element_set_data_range(
+	          list_element,
+	          1,
+	          1024,
+	          128,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test regular cases
 	 */
-/* TODO implement */
+	result = libfdata_list_element_get_element_value(
+	          list_element,
+	          NULL,
+	          cache,
+	          &element_value,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "element_value",
+	 element_value );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
 	result = libfdata_list_element_get_element_value(
 	          NULL,
+	          NULL,
+	          cache,
+	          &element_value,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfdata_list_element_get_element_value(
+	          list_element,
 	          NULL,
 	          NULL,
 	          &element_value,
@@ -2117,6 +2261,23 @@ int fdata_test_list_element_get_element_value(
 	 "error",
 	 error );
 
+	result = libfdata_cache_free(
+	          &cache,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "cache",
+	 cache );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -2137,6 +2298,12 @@ on_error:
 		 &list,
 		 NULL );
 	}
+	if( cache != NULL )
+	{
+		libfdata_cache_free(
+		 &cache,
+		 NULL );
+	}
 	return( 0 );
 }
 
@@ -2147,12 +2314,32 @@ int fdata_test_list_element_set_element_value(
      void )
 {
 	libcerror_error_t *error              = NULL;
+	libfdata_cache_t *cache               = NULL;
 	libfdata_list_t *list                 = NULL;
 	libfdata_list_element_t *list_element = NULL;
 	int result                            = 0;
+	int value1                            = 1;
 
 	/* Initialize test
 	 */
+	result = libfdata_cache_initialize(
+	          &cache,
+	          16,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "cache",
+	 cache );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libfdata_list_initialize(
 	          &list,
 	          NULL,
@@ -2197,16 +2384,53 @@ int fdata_test_list_element_set_element_value(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+	result = libfdata_list_element_set_element_value(
+	          list_element,
+	          NULL,
+	          cache,
+	          (intptr_t *) &value1,
+	          &fdata_test_list_element_element_value_free_function,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
 	result = libfdata_list_element_set_element_value(
 	          NULL,
 	          NULL,
+	          cache,
+	          (intptr_t *) &value1,
+	          &fdata_test_list_element_element_value_free_function,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfdata_list_element_set_element_value(
+	          list_element,
 	          NULL,
 	          NULL,
-	          NULL,
+	          (intptr_t *) &value1,
+	          &fdata_test_list_element_element_value_free_function,
 	          0,
 	          &error );
 
@@ -2258,6 +2482,23 @@ int fdata_test_list_element_set_element_value(
 	 "error",
 	 error );
 
+	result = libfdata_cache_free(
+	          &cache,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "cache",
+	 cache );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -2276,6 +2517,12 @@ on_error:
 	{
 		libfdata_list_free(
 		 &list,
+		 NULL );
+	}
+	if( cache != NULL )
+	{
+		libfdata_cache_free(
+		 &cache,
 		 NULL );
 	}
 	return( 0 );

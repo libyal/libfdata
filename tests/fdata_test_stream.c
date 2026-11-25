@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -38,6 +39,168 @@
 int fdata_test_stream_data_handle_free_function_return_value   = 1;
 int fdata_test_stream_data_handle_clone_function_return_value  = 1;
 int fdata_test_stream_element_value_free_function_return_value = 1;
+int fdata_test_stream_create_segment_return_value              = 1;
+int fdata_test_stream_create_segment_fail_after                = -1;
+int fdata_test_stream_create_segment_zero_after                = -1;
+int fdata_test_stream_read_segment_data_fail_after             = -1;
+int fdata_test_stream_write_segment_data_fail_after            = -1;
+int fdata_test_stream_seek_segment_offset_fail_after           = -1;
+
+/* Test create segment callback
+ * Returns 1 if successful, 0 if no more segments or -1 on error
+ */
+int fdata_test_stream_create_segment(
+     intptr_t *data_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+     intptr_t *file_io_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+     int segment_index,
+     int *segment_file_index,
+     off64_t *segment_offset,
+     size64_t *segment_size,
+     uint32_t *segment_flags,
+     libcerror_error_t **error FDATA_TEST_ATTRIBUTE_UNUSED )
+{
+	FDATA_TEST_UNREFERENCED_PARAMETER( data_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( file_io_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( error )
+
+	if( fdata_test_stream_create_segment_fail_after == 0 )
+	{
+		fdata_test_stream_create_segment_fail_after = -1;
+
+		return( -1 );
+	}
+	else if( fdata_test_stream_create_segment_fail_after > 0 )
+	{
+		fdata_test_stream_create_segment_fail_after--;
+	}
+	if( fdata_test_stream_create_segment_zero_after == 0 )
+	{
+		fdata_test_stream_create_segment_zero_after = -1;
+
+		return( 0 );
+	}
+	else if( fdata_test_stream_create_segment_zero_after > 0 )
+	{
+		fdata_test_stream_create_segment_zero_after--;
+	}
+	if( fdata_test_stream_create_segment_return_value != 1 )
+	{
+		return( fdata_test_stream_create_segment_return_value );
+	}
+	*segment_file_index = 1;
+	*segment_offset     = (off64_t) ( segment_index * 64 );
+	*segment_size       = 64;
+	*segment_flags      = 0;
+
+	return( 1 );
+}
+
+/* Test read segment data callback
+ * Returns the number of bytes read or -1 on error
+ */
+ssize_t fdata_test_stream_read_segment_data(
+         intptr_t *data_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+         intptr_t *file_io_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+         int segment_index,
+         int segment_file_index FDATA_TEST_ATTRIBUTE_UNUSED,
+         uint8_t *segment_data,
+         size_t segment_data_size,
+         uint32_t segment_flags FDATA_TEST_ATTRIBUTE_UNUSED,
+         uint8_t read_flags FDATA_TEST_ATTRIBUTE_UNUSED,
+         libcerror_error_t **error FDATA_TEST_ATTRIBUTE_UNUSED )
+{
+	FDATA_TEST_UNREFERENCED_PARAMETER( data_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( file_io_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_file_index )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_flags )
+	FDATA_TEST_UNREFERENCED_PARAMETER( read_flags )
+	FDATA_TEST_UNREFERENCED_PARAMETER( error )
+
+	if( fdata_test_stream_read_segment_data_fail_after == 0 )
+	{
+		fdata_test_stream_read_segment_data_fail_after = -1;
+
+		return( -1 );
+	}
+	else if( fdata_test_stream_read_segment_data_fail_after > 0 )
+	{
+		fdata_test_stream_read_segment_data_fail_after--;
+	}
+	if( memory_set(
+	     segment_data,
+	     (int) ( 0x10 + segment_index ),
+	     segment_data_size ) == NULL )
+	{
+		return( -1 );
+	}
+	return( (ssize_t) segment_data_size );
+}
+
+/* Test write segment data callback
+ * Returns the number of bytes written or -1 on error
+ */
+ssize_t fdata_test_stream_write_segment_data(
+         intptr_t *data_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+         intptr_t *file_io_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+         int segment_index FDATA_TEST_ATTRIBUTE_UNUSED,
+         int segment_file_index FDATA_TEST_ATTRIBUTE_UNUSED,
+         const uint8_t *segment_data FDATA_TEST_ATTRIBUTE_UNUSED,
+         size_t segment_data_size,
+         uint32_t segment_flags FDATA_TEST_ATTRIBUTE_UNUSED,
+         uint8_t write_flags FDATA_TEST_ATTRIBUTE_UNUSED,
+         libcerror_error_t **error FDATA_TEST_ATTRIBUTE_UNUSED )
+{
+	FDATA_TEST_UNREFERENCED_PARAMETER( data_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( file_io_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_index )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_file_index )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_data )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_flags )
+	FDATA_TEST_UNREFERENCED_PARAMETER( write_flags )
+	FDATA_TEST_UNREFERENCED_PARAMETER( error )
+
+	if( fdata_test_stream_write_segment_data_fail_after == 0 )
+	{
+		fdata_test_stream_write_segment_data_fail_after = -1;
+
+		return( -1 );
+	}
+	else if( fdata_test_stream_write_segment_data_fail_after > 0 )
+	{
+		fdata_test_stream_write_segment_data_fail_after--;
+	}
+	return( (ssize_t) segment_data_size );
+}
+
+/* Test seek segment offset callback
+ * Returns the offset or -1 on error
+ */
+off64_t fdata_test_stream_seek_segment_offset(
+         intptr_t *data_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+         intptr_t *file_io_handle FDATA_TEST_ATTRIBUTE_UNUSED,
+         int segment_index FDATA_TEST_ATTRIBUTE_UNUSED,
+         int segment_file_index FDATA_TEST_ATTRIBUTE_UNUSED,
+         off64_t segment_offset,
+         libcerror_error_t **error FDATA_TEST_ATTRIBUTE_UNUSED )
+{
+	FDATA_TEST_UNREFERENCED_PARAMETER( data_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( file_io_handle )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_index )
+	FDATA_TEST_UNREFERENCED_PARAMETER( segment_file_index )
+	FDATA_TEST_UNREFERENCED_PARAMETER( error )
+
+	if( fdata_test_stream_seek_segment_offset_fail_after == 0 )
+	{
+		fdata_test_stream_seek_segment_offset_fail_after = -1;
+
+		return( -1 );
+	}
+	else if( fdata_test_stream_seek_segment_offset_fail_after > 0 )
+	{
+		fdata_test_stream_seek_segment_offset_fail_after--;
+	}
+	return( segment_offset );
+}
 
 /* Test data handle free function
  * Returns 1 if successful or -1 on error
@@ -327,8 +490,46 @@ on_error:
 int fdata_test_stream_free(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error  = NULL;
+	libfdata_stream_t *stream = NULL;
+	int data_handle_value     = 1;
+	int result                = 0;
+
+	/* Test regular cases
+	 */
+	result = libfdata_stream_initialize(
+	          &stream,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_stream_data_handle_free_function,
+	          &fdata_test_stream_data_handle_clone_function,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          LIBFDATA_DATA_HANDLE_FLAG_MANAGED,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_free(
+	          &stream,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -348,13 +549,103 @@ int fdata_test_stream_free(
 	libcerror_error_free(
 	 &error );
 
+	/* Missing free_data_handle
+	 */
+	result = libfdata_stream_initialize(
+	          &stream,
+	          (intptr_t *) &data_handle_value,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          LIBFDATA_DATA_HANDLE_FLAG_MANAGED,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_free(
+	          &stream,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Failing free_data_handle
+	 */
+	result = libfdata_stream_initialize(
+	          &stream,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_stream_data_handle_free_function,
+	          &fdata_test_stream_data_handle_clone_function,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          LIBFDATA_DATA_HANDLE_FLAG_MANAGED,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	fdata_test_stream_data_handle_free_function_return_value = -1;
+
+	result = libfdata_stream_free(
+	          &stream,
+	          &error );
+
+	fdata_test_stream_data_handle_free_function_return_value = 1;
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
+	fdata_test_stream_data_handle_free_function_return_value = 1;
+
 	if( error != NULL )
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( stream != NULL )
+	{
+		libfdata_stream_free(
+		 &stream,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -601,13 +892,215 @@ int fdata_test_stream_clone(
 	 "error",
 	 error );
 
+	/* Test clone with data_handle
+	 */
+	{
+		int data_handle_value = 1;
+		int segment_index     = 0;
+
+		result = libfdata_stream_initialize(
+		          &source_stream,
+		          (intptr_t *) &data_handle_value,
+		          &fdata_test_stream_data_handle_free_function,
+		          &fdata_test_stream_data_handle_clone_function,
+		          NULL,
+		          NULL,
+		          NULL,
+		          NULL,
+		          0,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfdata_stream_append_segment(
+		          source_stream,
+		          &segment_index,
+		          1,
+		          1024,
+		          2048,
+		          0,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfdata_stream_clone(
+		          &destination_stream,
+		          source_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "destination_stream",
+		 destination_stream );
+
+		result = libfdata_stream_free(
+		          &destination_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		/* Failing clone_data_handle
+		 */
+		fdata_test_stream_data_handle_clone_function_return_value = -1;
+
+		result = libfdata_stream_clone(
+		          &destination_stream,
+		          source_stream,
+		          &error );
+
+		fdata_test_stream_data_handle_clone_function_return_value = 1;
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NULL(
+		 "destination_stream",
+		 destination_stream );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libfdata_stream_free(
+		          &source_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		/* Missing free_data_handle
+		 */
+		result = libfdata_stream_initialize(
+		          &source_stream,
+		          (intptr_t *) &data_handle_value,
+		          NULL,
+		          &fdata_test_stream_data_handle_clone_function,
+		          NULL,
+		          NULL,
+		          NULL,
+		          NULL,
+		          0,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfdata_stream_clone(
+		          &destination_stream,
+		          source_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NULL(
+		 "destination_stream",
+		 destination_stream );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libfdata_stream_free(
+		          &source_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		/* Missing clone_data_handle
+		 */
+		result = libfdata_stream_initialize(
+		          &source_stream,
+		          (intptr_t *) &data_handle_value,
+		          &fdata_test_stream_data_handle_free_function,
+		          NULL,
+		          NULL,
+		          NULL,
+		          NULL,
+		          NULL,
+		          0,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfdata_stream_clone(
+		          &destination_stream,
+		          source_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NULL(
+		 "destination_stream",
+		 destination_stream );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libfdata_stream_free(
+		          &source_stream,
+		          &error );
+
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
 	return( 1 );
 
 on_error:
+	fdata_test_stream_data_handle_clone_function_return_value = 1;
+
 	if( error != NULL )
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( destination_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &destination_stream,
+		 NULL );
 	}
 	if( source_stream != NULL )
 	{
@@ -1969,6 +2462,24 @@ int fdata_test_stream_get_segment_index_at_offset(
 	 "error",
 	 error );
 
+	/* Test regular cases (empty stream, upward and downward search, mapped size)
+	 */
+	result = libfdata_stream_get_segment_index_at_offset(
+	          stream,
+	          0,
+	          &segment_index,
+	          &segment_data_offset,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libfdata_stream_append_segment(
 	          stream,
 	          &segment_index,
@@ -1983,12 +2494,38 @@ int fdata_test_stream_get_segment_index_at_offset(
 	 result,
 	 1 );
 
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          1,
+	          3072,
+	          128,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          1,
+	          3200,
+	          128,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	FDATA_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
 
-	/* Test regular cases
-	 */
 	result = libfdata_stream_get_segment_index_at_offset(
 	          stream,
 	          0,
@@ -2010,6 +2547,85 @@ int fdata_test_stream_get_segment_index_at_offset(
 	 "segment_data_offset",
 	 (int64_t) segment_data_offset,
 	 (int64_t) 0 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Trigger downward search: offset 1600 -> initial_segment_index = (3 * 1600) / 2304 = 2
+	 */
+	result = libfdata_stream_get_segment_index_at_offset(
+	          stream,
+	          1600,
+	          &segment_index,
+	          &segment_data_offset,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "segment_index",
+	 segment_index,
+	 0 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "segment_data_offset",
+	 (int64_t) segment_data_offset,
+	 (int64_t) 1600 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Trigger mapped_size != 0 and calculate_mapped_ranges via prepend
+	 */
+	result = libfdata_stream_prepend_segment(
+	          stream,
+	          1,
+	          512,
+	          128,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_set_mapped_size(
+	          stream,
+	          2200,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_get_segment_index_at_offset(
+	          stream,
+	          200,
+	          &segment_index,
+	          &segment_data_offset,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "segment_index",
+	 segment_index,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "segment_data_offset",
+	 (int64_t) segment_data_offset,
+	 (int64_t) 72 );
 
 	FDATA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -2395,17 +3011,19 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the libfdata_stream_read_buffer function
+/* Tests the libfdata_stream_reverse function
  * Returns 1 if successful or 0 if not
  */
-int fdata_test_stream_read_buffer(
+int fdata_test_stream_reverse(
      void )
 {
-	uint8_t data[ 32 ];
-
 	libcerror_error_t *error  = NULL;
 	libfdata_stream_t *stream = NULL;
+	size64_t segment_size     = 0;
+	off64_t segment_offset    = 0;
+	uint32_t segment_flags    = 0;
 	int result                = 0;
+	int segment_file_index    = 0;
 	int segment_index         = 0;
 
 	/* Initialize test
@@ -2427,21 +3045,38 @@ int fdata_test_stream_read_buffer(
 	 result,
 	 1 );
 
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "stream",
-	 stream );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
 	result = libfdata_stream_append_segment(
 	          stream,
 	          &segment_index,
 	          1,
 	          1024,
-	          2048,
+	          512,
 	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          2,
+	          2048,
+	          1024,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfdata_stream_reverse(
+	          stream,
 	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
@@ -2453,18 +3088,39 @@ int fdata_test_stream_read_buffer(
 	 "error",
 	 error );
 
-	/* Test regular cases
-	 */
-/* TODO implement */
+	result = libfdata_stream_get_segment_by_index(
+	          stream,
+	          0,
+	          &segment_file_index,
+	          &segment_offset,
+	          &segment_size,
+	          &segment_flags,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "segment_file_index",
+	 segment_file_index,
+	 2 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "segment_offset",
+	 (int64_t) segment_offset,
+	 (int64_t) 2048 );
+
+	FDATA_TEST_ASSERT_EQUAL_UINT64(
+	 "segment_size",
+	 (uint64_t) segment_size,
+	 (uint64_t) 1024 );
 
 	/* Test error cases
 	 */
-	result = libfdata_stream_read_buffer(
+	result = libfdata_stream_reverse(
 	          NULL,
-	          NULL,
-	          data,
-	          32,
-	          0,
 	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
@@ -2479,18 +3135,233 @@ int fdata_test_stream_read_buffer(
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_read_buffer(
-	          stream,
+	/* Clean up
+	 */
+	result = libfdata_stream_free(
+	          &stream,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( stream != NULL )
+	{
+		libfdata_stream_free(
+		 &stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfdata_stream_read_buffer function
+ * Returns 1 if successful or 0 if not
+ */
+int fdata_test_stream_read_buffer(
+     void )
+{
+	uint8_t data[ 128 ];
+
+	libcerror_error_t *error  = NULL;
+	libfdata_stream_t *stream = NULL;
+	ssize_t read_count        = 0;
+	int result                = 0;
+	int segment_index         = 0;
+
+	/* Initialize test
+	 */
+	result = libfdata_stream_initialize(
+	          &stream,
 	          NULL,
-	          NULL,
-	          32,
+	          &fdata_test_stream_data_handle_free_function,
+	          &fdata_test_stream_data_handle_clone_function,
+	          &fdata_test_stream_create_segment,
+	          &fdata_test_stream_read_segment_data,
+	          &fdata_test_stream_write_segment_data,
+	          &fdata_test_stream_seek_segment_offset,
 	          0,
 	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          1,
+	          1024,
+	          64,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          1,
+	          2048,
+	          64,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases: within segment 0, spanning segment 0->1, truncated at EOF, at EOF, 0 bytes
+	 */
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 32 );
+
+	FDATA_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 0 ]",
+	 data[ 0 ],
+	 0x10 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              64,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 64 );
+
+	FDATA_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 0 ]",
+	 data[ 0 ],
+	 0x10 );
+
+	FDATA_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 32 ]",
+	 data[ 32 ],
+	 0x11 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Truncated read at EOF
+	 */
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              64,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 32 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Read at EOF returns 0
+	 */
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Read with mapped_size set and 0 size
+	 */
+	result = libfdata_stream_set_mapped_size(
+	          stream,
+	          96,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              0,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	result = libfdata_stream_set_mapped_size(
+	          stream,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	read_count = libfdata_stream_read_buffer(
+	              NULL,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
 
 	FDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -2499,18 +3370,386 @@ int fdata_test_stream_read_buffer(
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_read_buffer(
-	          stream,
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              NULL,
+	              32,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Missing read_segment_data
+	 */
+	( (libfdata_internal_stream_t *) stream )->read_segment_data = NULL;
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	( (libfdata_internal_stream_t *) stream )->read_segment_data = &fdata_test_stream_read_segment_data;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Missing seek_segment_offset
+	 */
+	( (libfdata_internal_stream_t *) stream )->seek_segment_offset = NULL;
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	( (libfdata_internal_stream_t *) stream )->seek_segment_offset = &fdata_test_stream_seek_segment_offset;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Negative current_offset
+	 */
+	( (libfdata_internal_stream_t *) stream )->current_offset = -1;
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	( (libfdata_internal_stream_t *) stream )->current_offset = 0;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Seek to 0, then fail initial seek
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 0, SEEK_SET, &error ),
+	 (int64_t) 0 );
+
+	fdata_test_stream_seek_segment_offset_fail_after = 0;
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	fdata_test_stream_seek_segment_offset_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Fail read_segment_data
+	 */
+	fdata_test_stream_read_segment_data_fail_after = 0;
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              &error );
+
+	fdata_test_stream_read_segment_data_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Fail seek_segment_offset on segment transition (after 1st seek succeeds)
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 32, SEEK_SET, &error ),
+	 (int64_t) 32 );
+
+	fdata_test_stream_seek_segment_offset_fail_after = 1;
+
+	read_count = libfdata_stream_read_buffer(
+	              stream,
+	              NULL,
+	              data,
+	              64,
+	              0,
+	              &error );
+
+	fdata_test_stream_seek_segment_offset_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfdata_stream_free(
+	          &stream,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	fdata_test_stream_read_segment_data_fail_after   = -1;
+	fdata_test_stream_seek_segment_offset_fail_after = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( stream != NULL )
+	{
+		libfdata_stream_free(
+		 &stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfdata_stream_read_buffer_at_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int fdata_test_stream_read_buffer_at_offset(
+     void )
+{
+	uint8_t data[ 64 ];
+
+	libcerror_error_t *error  = NULL;
+	libfdata_stream_t *stream = NULL;
+	ssize_t read_count        = 0;
+	int result                = 0;
+	int segment_index         = 0;
+
+	/* Initialize test
+	 */
+	result = libfdata_stream_initialize(
+	          &stream,
 	          NULL,
-	          data,
-	          (size_t) SSIZE_MAX + 1,
+	          &fdata_test_stream_data_handle_free_function,
+	          &fdata_test_stream_data_handle_clone_function,
+	          &fdata_test_stream_create_segment,
+	          &fdata_test_stream_read_segment_data,
+	          &fdata_test_stream_write_segment_data,
+	          &fdata_test_stream_seek_segment_offset,
 	          0,
 	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          1,
+	          1024,
+	          64,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          1,
+	          2048,
+	          64,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	read_count = libfdata_stream_read_buffer_at_offset(
+	              stream,
+	              NULL,
+	              data,
+	              64,
+	              32,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 64 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	read_count = libfdata_stream_read_buffer_at_offset(
+	              NULL,
+	              NULL,
+	              data,
+	              32,
+	              0,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfdata_stream_read_buffer_at_offset(
+	              stream,
+	              NULL,
+	              NULL,
+	              32,
+	              0,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfdata_stream_read_buffer_at_offset(
+	              stream,
+	              NULL,
+	              data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfdata_stream_read_buffer_at_offset(
+	              stream,
+	              NULL,
+	              data,
+	              32,
+	              -1,
+	              0,
+	              &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
 
 	FDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -2555,18 +3794,23 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the libfdata_stream_read_buffer_at_offset function
+/* Tests the libfdata_stream_write_buffer function
  * Returns 1 if successful or 0 if not
  */
-int fdata_test_stream_read_buffer_at_offset(
+int fdata_test_stream_write_buffer(
      void )
 {
-	uint8_t data[ 32 ];
+	uint8_t data[ 128 ];
 
 	libcerror_error_t *error  = NULL;
 	libfdata_stream_t *stream = NULL;
+	ssize_t write_count       = 0;
 	int result                = 0;
-	int segment_index         = 0;
+
+	memory_set(
+	 data,
+	 0xaa,
+	 128 );
 
 	/* Initialize test
 	 */
@@ -2575,10 +3819,10 @@ int fdata_test_stream_read_buffer_at_offset(
 	          NULL,
 	          &fdata_test_stream_data_handle_free_function,
 	          &fdata_test_stream_data_handle_clone_function,
-	          NULL,
-	          NULL,
-	          NULL,
-	          NULL,
+	          &fdata_test_stream_create_segment,
+	          &fdata_test_stream_read_segment_data,
+	          &fdata_test_stream_write_segment_data,
+	          &fdata_test_stream_seek_segment_offset,
 	          0,
 	          &error );
 
@@ -2587,118 +3831,369 @@ int fdata_test_stream_read_buffer_at_offset(
 	 result,
 	 1 );
 
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "stream",
-	 stream );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = libfdata_stream_append_segment(
-	          stream,
-	          &segment_index,
-	          1,
-	          1024,
-	          2048,
-	          0,
-	          &error );
-
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test regular cases
+	/* Test regular cases:
+	 * 1) 0-byte write
+	 * 2) create_segment returns 0 on empty stream -> returns 0
+	 * 3) write to empty stream -> creates segment 0 (64 bytes), writes 32 bytes
+	 * 4) write 64 bytes -> crosses segment 0 boundary, creates segment 1 (64 bytes)
+	 * 5) seek back to 0 and overwrite 96 bytes across existing segments 0 and 1
+	 * 6) write 64 bytes when create_segment returns 0 at boundary -> partial write
 	 */
-/* TODO implement */
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               0,
+	               0,
+	               &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 0 );
+
+	fdata_test_stream_create_segment_zero_after = 0;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	fdata_test_stream_create_segment_zero_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 0 );
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 32 );
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               64,
+	               0,
+	               &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 64 );
+
+	/* Overwrite across existing segments 0 and 1
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 0, SEEK_SET, &error ),
+	 (int64_t) 0 );
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               96,
+	               0,
+	               &error );
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 96 );
+
+	/* Cross end of segment 1 when create_segment returns 0
+	 */
+	fdata_test_stream_create_segment_zero_after = 0;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               64,
+	               0,
+	               &error );
+
+	fdata_test_stream_create_segment_zero_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 32 );
 
 	/* Test error cases
 	 */
-	result = libfdata_stream_read_buffer_at_offset(
-	          NULL,
-	          NULL,
-	          data,
-	          32,
-	          0,
-	          0,
-	          &error );
+	write_count = libfdata_stream_write_buffer(
+	               NULL,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_read_buffer_at_offset(
-	          stream,
-	          NULL,
-	          NULL,
-	          32,
-	          0,
-	          0,
-	          &error );
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               NULL,
+	               32,
+	               0,
+	               &error );
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_read_buffer_at_offset(
-	          stream,
-	          NULL,
-	          data,
-	          (size_t) SSIZE_MAX + 1,
-	          0,
-	          0,
-	          &error );
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               (size_t) SSIZE_MAX + 1,
+	               0,
+	               &error );
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_read_buffer_at_offset(
-	          stream,
-	          NULL,
-	          data,
-	          32,
-	          -1,
-	          0,
-	          &error );
+	/* Missing callbacks
+	 */
+	( (libfdata_internal_stream_t *) stream )->create_segment = NULL;
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
 
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	( (libfdata_internal_stream_t *) stream )->create_segment = &fdata_test_stream_create_segment;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libfdata_internal_stream_t *) stream )->write_segment_data = NULL;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	( (libfdata_internal_stream_t *) stream )->write_segment_data = &fdata_test_stream_write_segment_data;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libfdata_internal_stream_t *) stream )->seek_segment_offset = NULL;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	( (libfdata_internal_stream_t *) stream )->seek_segment_offset = &fdata_test_stream_seek_segment_offset;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Negative current_offset
+	 */
+	( (libfdata_internal_stream_t *) stream )->current_offset = -1;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	( (libfdata_internal_stream_t *) stream )->current_offset = 0;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* create_segment fails at EOF (before write loop)
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 0, SEEK_END, &error ),
+	 (int64_t) 128 );
+
+	fdata_test_stream_create_segment_fail_after = 0;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	fdata_test_stream_create_segment_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* seek_segment_offset fails initially
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 0, SEEK_SET, &error ),
+	 (int64_t) 0 );
+
+	fdata_test_stream_seek_segment_offset_fail_after = 0;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	fdata_test_stream_seek_segment_offset_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* write_segment_data fails
+	 */
+	fdata_test_stream_write_segment_data_fail_after = 0;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               32,
+	               0,
+	               &error );
+
+	fdata_test_stream_write_segment_data_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* seek_segment_offset fails on segment transition
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 32, SEEK_SET, &error ),
+	 (int64_t) 32 );
+
+	fdata_test_stream_seek_segment_offset_fail_after = 1;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               64,
+	               0,
+	               &error );
+
+	fdata_test_stream_seek_segment_offset_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* create_segment fails on segment transition in write loop
+	 */
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "seek_offset",
+	 (int64_t) libfdata_stream_seek_offset( stream, 96, SEEK_SET, &error ),
+	 (int64_t) 96 );
+
+	fdata_test_stream_create_segment_fail_after = 0;
+
+	write_count = libfdata_stream_write_buffer(
+	               stream,
+	               NULL,
+	               data,
+	               64,
+	               0,
+	               &error );
+
+	fdata_test_stream_create_segment_fail_after = -1;
+
+	FDATA_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
 
 	libcerror_error_free(
 	 &error );
@@ -2714,17 +4209,14 @@ int fdata_test_stream_read_buffer_at_offset(
 	 result,
 	 1 );
 
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "stream",
-	 stream );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
 	return( 1 );
 
 on_error:
+	fdata_test_stream_create_segment_fail_after      = -1;
+	fdata_test_stream_create_segment_zero_after      = -1;
+	fdata_test_stream_write_segment_data_fail_after  = -1;
+	fdata_test_stream_seek_segment_offset_fail_after = -1;
+
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -2747,6 +4239,7 @@ int fdata_test_stream_seek_offset(
 {
 	libcerror_error_t *error  = NULL;
 	libfdata_stream_t *stream = NULL;
+	off64_t offset            = 0;
 	int result                = 0;
 	int segment_index         = 0;
 
@@ -2769,14 +4262,6 @@ int fdata_test_stream_seek_offset(
 	 result,
 	 1 );
 
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "stream",
-	 stream );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
 	result = libfdata_stream_append_segment(
 	          stream,
 	          &segment_index,
@@ -2791,66 +4276,142 @@ int fdata_test_stream_seek_offset(
 	 result,
 	 1 );
 
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test regular cases
+	/* Test regular cases: SEEK_SET, same offset, SEEK_CUR, SEEK_END, mapped_size
 	 */
-/* TODO implement */
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          512,
+	          SEEK_SET,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 512 );
+
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          512,
+	          SEEK_SET,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 512 );
+
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          256,
+	          SEEK_CUR,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 768 );
+
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          0,
+	          SEEK_END,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 2048 );
+
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          -512,
+	          SEEK_END,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 1536 );
+
+	result = libfdata_stream_set_mapped_size(
+	          stream,
+	          1024,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          0,
+	          SEEK_END,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 1024 );
 
 	/* Test error cases
 	 */
-	result = libfdata_stream_seek_offset(
+	offset = libfdata_stream_seek_offset(
 	          NULL,
 	          0,
 	          SEEK_SET,
 	          &error );
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_seek_offset(
+	offset = libfdata_stream_seek_offset(
 	          stream,
 	          -1,
 	          SEEK_SET,
 	          &error );
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libfdata_stream_seek_offset(
+	offset = libfdata_stream_seek_offset(
 	          stream,
 	          0,
 	          -1,
 	          &error );
 
-	FDATA_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
 
-	FDATA_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	libcerror_error_free(
+	 &error );
+
+	( (libfdata_internal_stream_t *) stream )->current_offset = -1;
+
+	offset = libfdata_stream_seek_offset(
+	          stream,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	( (libfdata_internal_stream_t *) stream )->current_offset = 0;
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
 
 	libcerror_error_free(
 	 &error );
@@ -2865,14 +4426,6 @@ int fdata_test_stream_seek_offset(
 	 "result",
 	 result,
 	 1 );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "stream",
-	 stream );
-
-	FDATA_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
 
 	return( 1 );
 
@@ -3119,6 +4672,61 @@ int fdata_test_stream_get_size(
 	 "error",
 	 error );
 
+	/* Test regular cases with mapped_size and LIBFDATA_FLAG_CALCULATE_MAPPED_RANGES
+	 */
+	result = libfdata_stream_prepend_segment(
+	          stream,
+	          1,
+	          512,
+	          512,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_get_size(
+	          stream,
+	          &size,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_UINT64(
+	 "size",
+	 (uint64_t) size,
+	 (uint64_t) 2560 );
+
+	result = libfdata_stream_set_mapped_size(
+	          stream,
+	          1024,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_get_size(
+	          stream,
+	          &size,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_UINT64(
+	 "size",
+	 (uint64_t) size,
+	 (uint64_t) 1024 );
+
 	/* Test error cases
 	 */
 	result = libfdata_stream_get_size(
@@ -3151,6 +4759,31 @@ int fdata_test_stream_get_size(
 	FDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
 	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Calculate mapped ranges failure on unset segment
+	 */
+	result = libfdata_stream_resize(
+	          stream,
+	          3,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_get_size(
+	          stream,
+	          &size,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
 	libcerror_error_free(
 	 &error );
@@ -3226,7 +4859,9 @@ int main(
 	 "libfdata_stream_resize",
 	 fdata_test_stream_resize );
 
-	/* TODO: add tests for libfdata_stream_reverse */
+	FDATA_TEST_RUN(
+	 "libfdata_stream_reverse",
+	 fdata_test_stream_reverse );
 
 	FDATA_TEST_RUN(
 	 "libfdata_stream_get_number_of_segments",
@@ -3272,7 +4907,9 @@ int main(
 	 "libfdata_stream_read_buffer_at_offset",
 	 fdata_test_stream_read_buffer_at_offset );
 
-	/* TODO: add tests for libfdata_stream_write_buffer */
+	FDATA_TEST_RUN(
+	 "libfdata_stream_write_buffer",
+	 fdata_test_stream_write_buffer );
 
 	FDATA_TEST_RUN(
 	 "libfdata_stream_seek_offset",

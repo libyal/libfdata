@@ -374,6 +374,114 @@ int fdata_test_mapped_range_clone(
 	libcerror_error_free(
 	 &error );
 
+	destination_mapped_range = (libfdata_mapped_range_t *) 0x12345678UL;
+
+	result = libfdata_mapped_range_clone(
+	          &destination_mapped_range,
+	          source_mapped_range,
+	          &error );
+
+	destination_mapped_range = NULL;
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_mapped_range",
+	 destination_mapped_range );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FDATA_TEST_MEMORY )
+
+	/* Test libfdata_mapped_range_clone with malloc failing
+	 */
+	fdata_test_malloc_attempts_before_fail = 0;
+
+	result = libfdata_mapped_range_clone(
+	          &destination_mapped_range,
+	          source_mapped_range,
+	          &error );
+
+	if( fdata_test_malloc_attempts_before_fail != -1 )
+	{
+		fdata_test_malloc_attempts_before_fail = -1;
+
+		if( destination_mapped_range != NULL )
+		{
+			libfdata_mapped_range_free(
+			 &destination_mapped_range,
+			 &error );
+		}
+	}
+	else
+	{
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NULL(
+		 "destination_mapped_range",
+		 destination_mapped_range );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	/* Test libfdata_mapped_range_clone with memcpy failing
+	 */
+	fdata_test_memcpy_attempts_before_fail = 0;
+
+	result = libfdata_mapped_range_clone(
+	          &destination_mapped_range,
+	          source_mapped_range,
+	          &error );
+
+	if( fdata_test_memcpy_attempts_before_fail != -1 )
+	{
+		fdata_test_memcpy_attempts_before_fail = -1;
+
+		if( destination_mapped_range != NULL )
+		{
+			libfdata_mapped_range_free(
+			 &destination_mapped_range,
+			 &error );
+		}
+	}
+	else
+	{
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NULL(
+		 "destination_mapped_range",
+		 destination_mapped_range );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_FDATA_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	result = libfdata_mapped_range_free(
@@ -608,6 +716,42 @@ int fdata_test_mapped_range_set(
 	          NULL,
 	          1024,
 	          2048,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfdata_mapped_range_set(
+	          mapped_range,
+	          -1,
+	          2048,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfdata_mapped_range_set(
+	          mapped_range,
+	          1024,
+	          (size64_t) INT64_MAX + 1,
 	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
