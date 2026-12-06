@@ -67,8 +67,8 @@ int fdata_test_list_element_read_element_data(
      uint8_t read_flags FDATA_TEST_ATTRIBUTE_UNUSED,
      libcerror_error_t **error )
 {
-	static int test_element_value = 1;
 	static char *function         = "fdata_test_list_element_read_element_data";
+	static int test_element_value = 1;
 
 	FDATA_TEST_UNREFERENCED_PARAMETER( data_handle )
 	FDATA_TEST_UNREFERENCED_PARAMETER( element_data_file_index )

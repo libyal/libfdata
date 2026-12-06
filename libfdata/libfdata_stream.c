@@ -995,7 +995,7 @@ int libfdata_stream_get_segment_mapped_range(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve values from mapped range: %d.",
 		 function,
 		 segment_index );
@@ -1171,7 +1171,7 @@ int libfdata_stream_get_segment_index_at_offset(
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to retrieve values from mapped range: %d.",
 			 function,
 			 search_segment_index );
@@ -1255,7 +1255,7 @@ int libfdata_stream_get_segment_index_at_offset(
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 				 "%s: unable to retrieve values from mapped range: %d.",
 				 function,
 				 search_segment_index );
@@ -1709,7 +1709,7 @@ ssize_t libfdata_stream_read_buffer(
 		              file_io_handle,
 		              internal_stream->current_segment_index,
 		              segment_file_index,
-		              &( buffer[ buffer_offset ]),
+		              &( buffer[ buffer_offset ] ),
 		              read_size,
 		              segment_flags,
 		              read_flags,
@@ -2054,83 +2054,86 @@ ssize_t libfdata_stream_write_buffer(
 
 		segment_data_size = segment_size - internal_stream->segment_data_offset;
 	}
-	else while( (size64_t) internal_stream->current_offset >= internal_stream->size )
+	else
 	{
-		if( internal_stream->current_segment_index < number_of_segments )
+		while( (size64_t) internal_stream->current_offset >= internal_stream->size )
 		{
-			internal_stream->current_segment_index++;
-			internal_stream->current_segment_data_range = NULL;
+			if( internal_stream->current_segment_index < number_of_segments )
+			{
+				internal_stream->current_segment_index++;
+				internal_stream->current_segment_data_range = NULL;
+			}
+			internal_stream->segment_data_offset = 0;
+
+			result = internal_stream->create_segment(
+			          internal_stream->data_handle,
+			          file_io_handle,
+			          internal_stream->current_segment_index,
+			          &segment_file_index,
+			          &segment_offset,
+			          &segment_size,
+			          &segment_flags,
+			          error );
+
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+				 "%s: unable to create segment: %d.",
+				 function,
+				 internal_stream->current_segment_index );
+
+				return( -1 );
+			}
+			else if( result == 0 )
+			{
+				return( 0 );
+			}
+			if( libfdata_stream_append_segment(
+			     stream,
+			     &segment_index,
+			     segment_file_index,
+			     segment_offset,
+			     segment_size,
+			     segment_flags,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
+				 "%s: unable to append segment to stream.",
+				 function );
+
+				return( -1 );
+			}
+			if( internal_stream->current_segment_index != segment_index )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid segment index value out of bounds.",
+				 function );
+
+				return( -1 );
+			}
+			number_of_segments++;
+
+			segment_data_size = segment_size;
 		}
-		internal_stream->segment_data_offset = 0;
-
-		result = internal_stream->create_segment(
-			  internal_stream->data_handle,
-			  file_io_handle,
-			  internal_stream->current_segment_index,
-			  &segment_file_index,
-			  &segment_offset,
-			  &segment_size,
-			  &segment_flags,
-			  error );
-
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create segment: %d.",
-			 function,
-			 internal_stream->current_segment_index );
-
-			return( -1 );
-		}
-		else if( result == 0 )
-		{
-			return( 0 );
-		}
-		if( libfdata_stream_append_segment(
-		     stream,
-		     &segment_index,
-		     segment_file_index,
-		     segment_offset,
-		     segment_size,
-		     segment_flags,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
-			 "%s: unable to append segment to stream.",
-			 function );
-
-			return( -1 );
-		}
-		if( internal_stream->current_segment_index != segment_index )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-			 "%s: invalid segment index value out of bounds.",
-			 function );
-
-			return( -1 );
-		}
-		number_of_segments++;
-
-		segment_data_size = segment_size;
 	}
 	/* Make sure the file IO handle is pointing to the correct offset
 	 */
 	result_offset = internal_stream->seek_segment_offset(
-			 internal_stream->data_handle,
-			 file_io_handle,
-			 internal_stream->current_segment_index,
-			 segment_file_index,
-			 segment_offset,
-			 error );
+	                 internal_stream->data_handle,
+	                 file_io_handle,
+	                 internal_stream->current_segment_index,
+	                 segment_file_index,
+	                 segment_offset,
+	                 error );
 
 	if( result_offset != segment_offset )
 	{
@@ -2252,14 +2255,14 @@ ssize_t libfdata_stream_write_buffer(
 			else
 			{
 				result = internal_stream->create_segment(
-					  internal_stream->data_handle,
-					  file_io_handle,
-					  internal_stream->current_segment_index,
-					  &segment_file_index,
-					  &segment_offset,
-					  &segment_size,
-					  &segment_flags,
-					  error );
+				          internal_stream->data_handle,
+				          file_io_handle,
+				          internal_stream->current_segment_index,
+				          &segment_file_index,
+				          &segment_offset,
+				          &segment_size,
+				          &segment_flags,
+				          error );
 
 				if( result == -1 )
 				{
@@ -2311,12 +2314,12 @@ ssize_t libfdata_stream_write_buffer(
 			segment_data_size = segment_size;
 
 			result_offset = internal_stream->seek_segment_offset(
-					 internal_stream->data_handle,
-					 file_io_handle,
-					 internal_stream->current_segment_index,
-					 segment_file_index,
-					 segment_offset,
-					 error );
+			                 internal_stream->data_handle,
+			                 file_io_handle,
+			                 internal_stream->current_segment_index,
+			                 segment_file_index,
+			                 segment_offset,
+			                 error );
 
 			if( result_offset != segment_offset )
 			{
@@ -2406,7 +2409,7 @@ off64_t libfdata_stream_seek_offset(
 	{
 		offset += (off64_t) stream_size;
 	}
-#if defined( HAVE_VERBOSE_OUTPUT )
+#if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
@@ -2485,7 +2488,7 @@ int libfdata_stream_get_offset(
      libcerror_error_t **error )
 {
 	libfdata_internal_stream_t *internal_stream = NULL;
-	static char *function                       = "libfdata_stream_get_data_offset";
+	static char *function                       = "libfdata_stream_get_offset";
 
 	if( stream == NULL )
 	{

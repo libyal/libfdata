@@ -351,7 +351,8 @@ int libfdata_area_clone(
 	}
 	internal_source_area = (libfdata_internal_area_t *) source_area;
 
-/* TODO refactor to use libfdata_area_initialize this requires libcdata_array_copy_elements function */
+	/* TODO refactor to use libfdata_area_initialize this requires libcdata_array_copy_elements function
+	 */
 	internal_destination_area = memory_allocate_structure(
 	                             libfdata_internal_area_t );
 
@@ -1127,7 +1128,7 @@ int libfdata_area_get_element_value_at_offset(
 				 number_of_cache_entries );
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( result == 0 )
 	{

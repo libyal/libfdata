@@ -1155,7 +1155,7 @@ int libfdata_vector_get_element_index_at_offset(
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to retrieve values from mapped range: %d.",
 			 function,
 			 segment_index );
@@ -1239,7 +1239,7 @@ int libfdata_vector_get_element_index_at_offset(
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 				 "%s: unable to retrieve values from mapped range: %d.",
 				 function,
 				 segment_index );

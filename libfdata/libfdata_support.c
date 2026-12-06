@@ -22,8 +22,6 @@
 #include <common.h>
 #include <types.h>
 
-#include <stdio.h>
-
 #include "libfdata_definitions.h"
 #include "libfdata_support.h"
 

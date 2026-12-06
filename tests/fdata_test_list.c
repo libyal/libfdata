@@ -355,6 +355,28 @@ int fdata_test_list_initialize(
 	libcerror_error_free(
 	 &error );
 
+	result = libfdata_list_initialize(
+	          &list,
+	          NULL,
+	          &fdata_test_list_data_handle_free_function,
+	          &fdata_test_list_data_handle_clone_function,
+	          &fdata_test_list_read_element_data,
+	          NULL,
+	          0xff,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_FDATA_TEST_MEMORY )
 
 	/* 1 fail in memory_allocate_structure
@@ -647,6 +669,8 @@ int fdata_test_list_clone(
 	libcerror_error_t *error          = NULL;
 	libfdata_list_t *destination_list = NULL;
 	libfdata_list_t *source_list      = NULL;
+	int data_handle_value             = 1;
+	int element_index                 = 0;
 	int result                        = 0;
 
 	/* Initialize test
@@ -880,168 +904,164 @@ int fdata_test_list_clone(
 
 	/* Test clone with data_handle and elements
 	 */
-	{
-		int data_handle_value = 1;
-		int element_index     = 0;
+	result = libfdata_list_initialize(
+	          &source_list,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_list_data_handle_free_function,
+	          &fdata_test_list_data_handle_clone_function,
+	          &fdata_test_list_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		result = libfdata_list_initialize(
-		          &source_list,
-		          (intptr_t *) &data_handle_value,
-		          &fdata_test_list_data_handle_free_function,
-		          &fdata_test_list_data_handle_clone_function,
-		          &fdata_test_list_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_list_append_element(
+	          source_list,
+	          &element_index,
+	          1,
+	          1024,
+	          128,
+	          0,
+	          &error );
 
-		result = libfdata_list_append_element(
-		          source_list,
-		          &element_index,
-		          1,
-		          1024,
-		          128,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_list_clone(
+	          &destination_list,
+	          source_list,
+	          &error );
 
-		result = libfdata_list_clone(
-		          &destination_list,
-		          source_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_list",
+	 destination_list );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "destination_list",
-		 destination_list );
+	result = libfdata_list_free(
+	          &destination_list,
+	          &error );
 
-		result = libfdata_list_free(
-		          &destination_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Failing clone_data_handle
+	 */
+	fdata_test_list_data_handle_clone_function_return_value = -1;
 
-		/* Failing clone_data_handle
-		 */
-		fdata_test_list_data_handle_clone_function_return_value = -1;
+	result = libfdata_list_clone(
+	          &destination_list,
+	          source_list,
+	          &error );
 
-		result = libfdata_list_clone(
-		          &destination_list,
-		          source_list,
-		          &error );
+	fdata_test_list_data_handle_clone_function_return_value = 1;
 
-		fdata_test_list_data_handle_clone_function_return_value = 1;
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_list_free(
+	          &source_list,
+	          &error );
 
-		result = libfdata_list_free(
-		          &source_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Missing free_data_handle
+	 */
+	result = libfdata_list_initialize(
+	          &source_list,
+	          (intptr_t *) &data_handle_value,
+	          NULL,
+	          &fdata_test_list_data_handle_clone_function,
+	          &fdata_test_list_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		/* Missing free_data_handle
-		 */
-		result = libfdata_list_initialize(
-		          &source_list,
-		          (intptr_t *) &data_handle_value,
-		          NULL,
-		          &fdata_test_list_data_handle_clone_function,
-		          &fdata_test_list_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_list_clone(
+	          &destination_list,
+	          source_list,
+	          &error );
 
-		result = libfdata_list_clone(
-		          &destination_list,
-		          source_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_list_free(
+	          &source_list,
+	          &error );
 
-		result = libfdata_list_free(
-		          &source_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Missing clone_data_handle
+	 */
+	result = libfdata_list_initialize(
+	          &source_list,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_list_data_handle_free_function,
+	          NULL,
+	          &fdata_test_list_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		/* Missing clone_data_handle
-		 */
-		result = libfdata_list_initialize(
-		          &source_list,
-		          (intptr_t *) &data_handle_value,
-		          &fdata_test_list_data_handle_free_function,
-		          NULL,
-		          &fdata_test_list_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_list_clone(
+	          &destination_list,
+	          source_list,
+	          &error );
 
-		result = libfdata_list_clone(
-		          &destination_list,
-		          source_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_list_free(
+	          &source_list,
+	          &error );
 
-		result = libfdata_list_free(
-		          &source_list,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-	}
 	return( 1 );
 
 on_error:
@@ -4092,6 +4112,24 @@ int fdata_test_list_get_element_index_at_offset(
 	 "error",
 	 error );
 
+	/* Test regular case on empty list
+	 */
+	result = libfdata_list_get_element_index_at_offset(
+	          list,
+	          0,
+	          &element_index,
+	          &element_data_offset,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libfdata_list_append_element(
 	          list,
 	          &element_index,
@@ -5719,6 +5757,11 @@ int fdata_test_list_append_list(
 	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
 	 "number_of_elements",
 	 number_of_elements,
 	 2 );
@@ -5727,6 +5770,11 @@ int fdata_test_list_append_list(
 	          list,
 	          &size,
 	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	FDATA_TEST_ASSERT_EQUAL_UINT64(
 	 "size",

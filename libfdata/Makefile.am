@@ -46,9 +46,9 @@ libfdata_la_LIBADD = \
 libfdata_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libfdata_definitions.h.in \
 	libfdata.rc \
-	libfdata.rc.in
+	libfdata.rc.in \
+	libfdata_definitions.h.in
 
 DISTCLEANFILES = \
 	libfdata_definitions.h \

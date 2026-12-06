@@ -591,7 +591,7 @@ int libfdata_range_list_get_element_at_offset(
      libcerror_error_t **error )
 {
 	libfdata_list_element_t *list_element = NULL;
-	static char *function                 = "libfdata_list_get_element_at_offset";
+	static char *function                 = "libfdata_range_list_get_element_at_offset";
 	int result                            = 0;
 
 	result = libfdata_range_list_get_list_element_at_offset(
@@ -714,7 +714,8 @@ int libfdata_range_list_insert_element(
 		 offset + size,
 		 size );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	result = libcdata_range_list_get_range_at_offset(
 	          internal_range_list->elements_range_list,
 	          (uint64_t) offset,

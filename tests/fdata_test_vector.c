@@ -691,7 +691,9 @@ int fdata_test_vector_clone(
 	libcerror_error_t *error              = NULL;
 	libfdata_vector_t *destination_vector = NULL;
 	libfdata_vector_t *source_vector      = NULL;
+	int data_handle_value                 = 1;
 	int result                            = 0;
+	int segment_index                     = 0;
 
 	/* Initialize test
 	 */
@@ -925,195 +927,191 @@ int fdata_test_vector_clone(
 
 	/* Test clone with data_handle
 	 */
-	{
-		int data_handle_value = 1;
-		int segment_index     = 0;
+	result = libfdata_vector_initialize(
+	          &source_vector,
+	          128,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_vector_data_handle_free_function,
+	          &fdata_test_vector_data_handle_clone_function,
+	          &fdata_test_vector_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		result = libfdata_vector_initialize(
-		          &source_vector,
-		          128,
-		          (intptr_t *) &data_handle_value,
-		          &fdata_test_vector_data_handle_free_function,
-		          &fdata_test_vector_data_handle_clone_function,
-		          &fdata_test_vector_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_vector_append_segment(
+	          source_vector,
+	          &segment_index,
+	          1,
+	          1024,
+	          2048,
+	          0,
+	          &error );
 
-		result = libfdata_vector_append_segment(
-		          source_vector,
-		          &segment_index,
-		          1,
-		          1024,
-		          2048,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_vector_clone(
+	          &destination_vector,
+	          source_vector,
+	          &error );
 
-		result = libfdata_vector_clone(
-		          &destination_vector,
-		          source_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_vector",
+	 destination_vector );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "destination_vector",
-		 destination_vector );
+	result = libfdata_vector_free(
+	          &destination_vector,
+	          &error );
 
-		result = libfdata_vector_free(
-		          &destination_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Failing clone_data_handle
+	 */
+	fdata_test_vector_data_handle_clone_function_return_value = -1;
 
-		/* Failing clone_data_handle
-		 */
-		fdata_test_vector_data_handle_clone_function_return_value = -1;
+	result = libfdata_vector_clone(
+	          &destination_vector,
+	          source_vector,
+	          &error );
 
-		result = libfdata_vector_clone(
-		          &destination_vector,
-		          source_vector,
-		          &error );
+	fdata_test_vector_data_handle_clone_function_return_value = 1;
 
-		fdata_test_vector_data_handle_clone_function_return_value = 1;
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_vector",
+	 destination_vector );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "destination_vector",
-		 destination_vector );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_vector_free(
+	          &source_vector,
+	          &error );
 
-		result = libfdata_vector_free(
-		          &source_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Missing free_data_handle
+	 */
+	result = libfdata_vector_initialize(
+	          &source_vector,
+	          128,
+	          (intptr_t *) &data_handle_value,
+	          NULL,
+	          &fdata_test_vector_data_handle_clone_function,
+	          &fdata_test_vector_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		/* Missing free_data_handle
-		 */
-		result = libfdata_vector_initialize(
-		          &source_vector,
-		          128,
-		          (intptr_t *) &data_handle_value,
-		          NULL,
-		          &fdata_test_vector_data_handle_clone_function,
-		          &fdata_test_vector_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_vector_clone(
+	          &destination_vector,
+	          source_vector,
+	          &error );
 
-		result = libfdata_vector_clone(
-		          &destination_vector,
-		          source_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_vector",
+	 destination_vector );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "destination_vector",
-		 destination_vector );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_vector_free(
+	          &source_vector,
+	          &error );
 
-		result = libfdata_vector_free(
-		          &source_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Missing clone_data_handle
+	 */
+	result = libfdata_vector_initialize(
+	          &source_vector,
+	          128,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_vector_data_handle_free_function,
+	          NULL,
+	          &fdata_test_vector_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		/* Missing clone_data_handle
-		 */
-		result = libfdata_vector_initialize(
-		          &source_vector,
-		          128,
-		          (intptr_t *) &data_handle_value,
-		          &fdata_test_vector_data_handle_free_function,
-		          NULL,
-		          &fdata_test_vector_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_vector_clone(
+	          &destination_vector,
+	          source_vector,
+	          &error );
 
-		result = libfdata_vector_clone(
-		          &destination_vector,
-		          source_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_vector",
+	 destination_vector );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "destination_vector",
-		 destination_vector );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_vector_free(
+	          &source_vector,
+	          &error );
 
-		result = libfdata_vector_free(
-		          &source_vector,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-	}
 	return( 1 );
 
 on_error:
@@ -1946,6 +1944,26 @@ int fdata_test_vector_prepend_segment(
 	libcerror_error_free(
 	 &error );
 
+	result = libfdata_vector_prepend_segment(
+	          vector,
+	          -1,
+	          0,
+	          0,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libfdata_vector_free(
@@ -2257,6 +2275,7 @@ int fdata_test_vector_get_number_of_elements(
 {
 	libcerror_error_t *error  = NULL;
 	libfdata_vector_t *vector = NULL;
+	size64_t saved_size       = 0;
 	int number_of_elements    = 0;
 	int result                = 0;
 	int segment_index         = 0;
@@ -2445,30 +2464,28 @@ int fdata_test_vector_get_number_of_elements(
 
 	/* safe_number_of_elements > INT_MAX
 	 */
-	{
-		size64_t saved_size = ( (libfdata_internal_vector_t *) vector )->size;
+	saved_size = ( (libfdata_internal_vector_t *) vector )->size;
 
-		( (libfdata_internal_vector_t *) vector )->size = ( (size64_t) INT_MAX * 128 ) + 256;
+	( (libfdata_internal_vector_t *) vector )->size = ( (size64_t) INT_MAX * 128 ) + 256;
 
-		result = libfdata_vector_get_number_of_elements(
-		          vector,
-		          &number_of_elements,
-		          &error );
+	result = libfdata_vector_get_number_of_elements(
+	          vector,
+	          &number_of_elements,
+	          &error );
 
-		( (libfdata_internal_vector_t *) vector )->size = saved_size;
+	( (libfdata_internal_vector_t *) vector )->size = saved_size;
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		libcerror_error_free(
-		 &error );
-	}
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -2515,6 +2532,7 @@ int fdata_test_vector_get_element_index_at_offset(
 	libcerror_error_t *error    = NULL;
 	libfdata_vector_t *vector   = NULL;
 	off64_t element_data_offset = 0;
+	size64_t saved_size         = 0;
 	int element_index           = 0;
 	int result                  = 0;
 	int segment_index           = 0;
@@ -2700,9 +2718,9 @@ int fdata_test_vector_get_element_index_at_offset(
 	element_index       = -1;
 	element_data_offset = -1;
 
-#ifdef TODO
-/* TODO fix libfdata_vector_get_element_index_at_offset
- */
+#if defined( TODO )
+	/* TODO fix libfdata_vector_get_element_index_at_offset
+	 */
 	result = libfdata_vector_get_element_index_at_offset(
 	          vector,
 	          4096,
@@ -2728,7 +2746,7 @@ int fdata_test_vector_get_element_index_at_offset(
 	FDATA_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-#endif
+#endif /* defined( TODO ) */
 
 	/* Test error cases
 	 */
@@ -2838,32 +2856,69 @@ int fdata_test_vector_get_element_index_at_offset(
 
 	/* size == 0
 	 */
-	{
-		size64_t saved_size = ( (libfdata_internal_vector_t *) vector )->size;
+	saved_size = ( (libfdata_internal_vector_t *) vector )->size;
 
-		( (libfdata_internal_vector_t *) vector )->size = 0;
+	( (libfdata_internal_vector_t *) vector )->size = 0;
 
-		result = libfdata_vector_get_element_index_at_offset(
-		          vector,
-		          0,
-		          &element_index,
-		          &element_data_offset,
-		          &error );
+	result = libfdata_vector_get_element_index_at_offset(
+	          vector,
+	          0,
+	          &element_index,
+	          &element_data_offset,
+	          &error );
 
-		( (libfdata_internal_vector_t *) vector )->size = saved_size;
+	( (libfdata_internal_vector_t *) vector )->size = saved_size;
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		libcerror_error_free(
-		 &error );
-	}
+	libcerror_error_free(
+	 &error );
+
+	/* Test calculated element index exceeding INT_MAX
+	 */
+	result = libfdata_vector_append_segment(
+	          vector,
+	          &segment_index,
+	          1,
+	          4096,
+	          (size64_t) INT_MAX * 128 + 256,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_vector_get_element_index_at_offset(
+	          vector,
+	          (off64_t) INT_MAX * 128 + 2304,
+	          &element_index,
+	          &element_data_offset,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -3305,6 +3360,83 @@ int fdata_test_vector_get_element_value_by_index(
 	          (libfdata_cache_t *) cache,
 	          0,
 	          NULL,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test segment offset overflow
+	 */
+	result = libfdata_vector_set_segment_by_index(
+	          vector,
+	          0,
+	          1,
+	          (off64_t) INT64_MAX - 10,
+	          2048,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_vector_get_element_value_by_index(
+	          vector,
+	          NULL,
+	          (libfdata_cache_t *) cache,
+	          1,
+	          &element_value,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test out of bounds element index (no matching segment)
+	 */
+	result = libfdata_vector_empty(
+	          vector,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_vector_get_element_value_by_index(
+	          vector,
+	          NULL,
+	          (libfdata_cache_t *) cache,
+	          0,
+	          &element_value,
 	          0,
 	          &error );
 
@@ -3820,6 +3952,85 @@ int fdata_test_vector_set_element_value_by_index(
 	          vector,
 	          NULL,
 	          NULL,
+	          0,
+	          (intptr_t *) &value1,
+	          &fdata_test_vector_element_value_free_function,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test segment offset overflow
+	 */
+	result = libfdata_vector_set_segment_by_index(
+	          vector,
+	          0,
+	          1,
+	          (off64_t) INT64_MAX - 10,
+	          2048,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_vector_set_element_value_by_index(
+	          vector,
+	          NULL,
+	          (libfdata_cache_t *) cache,
+	          1,
+	          (intptr_t *) &value1,
+	          &fdata_test_vector_element_value_free_function,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test out of bounds element index (no matching segment)
+	 */
+	result = libfdata_vector_empty(
+	          vector,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_vector_set_element_value_by_index(
+	          vector,
+	          NULL,
+	          (libfdata_cache_t *) cache,
 	          0,
 	          (intptr_t *) &value1,
 	          &fdata_test_vector_element_value_free_function,

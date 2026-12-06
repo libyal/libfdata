@@ -84,7 +84,12 @@ int libfdata_mapped_range_initialize(
 		 "%s: unable to clear mapped range.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mapped_range );
+
+		*mapped_range = NULL;
+
+		return( -1 );
 	}
 	( *mapped_range )->offset = (off64_t) -1;
 

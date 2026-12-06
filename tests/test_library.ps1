@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "area cache error list list_element mapped_range notify range range_list stream support vector"
+$LibraryTests = "area cache error list list_element mapped_range notify range range_list segments_array stream support vector"
 $LibraryTestsWithInput = ""
 $OptionSets = "" -split " "
 

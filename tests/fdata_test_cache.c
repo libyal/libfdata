@@ -33,6 +33,223 @@
 #include "fdata_test_memory.h"
 #include "fdata_test_unused.h"
 
+/* Tests the libfdata_cache_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int fdata_test_cache_initialize(
+     void )
+{
+	libcerror_error_t *error        = NULL;
+	libfdata_cache_t *cache         = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_FDATA_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 2;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
+#endif
+
+	/* Test regular cases
+	 */
+	result = libfdata_cache_initialize(
+	          &cache,
+	          16,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "cache",
+	 cache );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_cache_free(
+	          &cache,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "cache",
+	 cache );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfdata_cache_initialize(
+	          NULL,
+	          16,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	cache = (libfdata_cache_t *) 0x12345678UL;
+
+	result = libfdata_cache_initialize(
+	          &cache,
+	          16,
+	          &error );
+
+	cache = NULL;
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfdata_cache_initialize(
+	          &cache,
+	          -1,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FDATA_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfdata_cache_initialize with malloc failing
+		 */
+		fdata_test_malloc_attempts_before_fail = test_number;
+
+		result = libfdata_cache_initialize(
+		          &cache,
+		          16,
+		          &error );
+
+		if( fdata_test_malloc_attempts_before_fail != -1 )
+		{
+			fdata_test_malloc_attempts_before_fail = -1;
+
+			if( cache != NULL )
+			{
+				libfdata_cache_free(
+				 &cache,
+				 NULL );
+			}
+		}
+		else
+		{
+			FDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FDATA_TEST_ASSERT_IS_NULL(
+			 "cache",
+			 cache );
+
+			FDATA_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfdata_cache_initialize with memset failing
+		 */
+		fdata_test_memset_attempts_before_fail = test_number;
+
+		result = libfdata_cache_initialize(
+		          &cache,
+		          16,
+		          &error );
+
+		if( fdata_test_memset_attempts_before_fail != -1 )
+		{
+			fdata_test_memset_attempts_before_fail = -1;
+
+			if( cache != NULL )
+			{
+				libfdata_cache_free(
+				 &cache,
+				 NULL );
+			}
+		}
+		else
+		{
+			FDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FDATA_TEST_ASSERT_IS_NULL(
+			 "cache",
+			 cache );
+
+			FDATA_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FDATA_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( cache != NULL )
+	{
+		libfdata_cache_free(
+		 &cache,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libfdata_cache_free function
  * Returns 1 if successful or 0 if not
  */
@@ -86,7 +303,9 @@ int main(
 	FDATA_TEST_UNREFERENCED_PARAMETER( argc )
 	FDATA_TEST_UNREFERENCED_PARAMETER( argv )
 
-	/* TODO: add tests for libfdata_cache_initialize */
+	FDATA_TEST_RUN(
+	 "libfdata_cache_initialize",
+	 fdata_test_cache_initialize );
 
 	FDATA_TEST_RUN(
 	 "libfdata_cache_free",

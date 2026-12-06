@@ -29,6 +29,10 @@
 #include "libfdata_libcerror.h"
 #include "libfdata_range.h"
 
+#if defined( __cplusplus )
+extern "C" {
+#endif
+
 int libfdata_segments_array_get_segment_by_index(
      libcdata_array_t *segments_array,
      int segment_index,
@@ -81,10 +85,6 @@ int libfdata_segments_array_get_data_range_at_offset(
      off64_t *segment_data_offset,
      libfdata_range_t **segment_data_range,
      libcerror_error_t **error );
-
-#if defined( __cplusplus )
-extern "C" {
-#endif
 
 #if defined( __cplusplus )
 }

@@ -36,11 +36,11 @@ enum LIBFDATA_FLAGS
 {
 	/* The data is not managed by the library
 	 */
-        LIBFDATA_FLAG_DATA_NON_MANAGED					= 0x00,
+	LIBFDATA_FLAG_DATA_NON_MANAGED					= 0x00,
 
 	/* The data is managed by the library
 	 */
-        LIBFDATA_FLAG_DATA_MANAGED					= 0x01,
+	LIBFDATA_FLAG_DATA_MANAGED					= 0x01,
 
 	/* The mapped ranges need to be calculated
 	 */
@@ -117,23 +117,23 @@ enum LIBFDATA_COMPARE_DEFINITIONS
 {
 	/* The first value is less than the second value
 	 */
-        LIBFDATA_COMPARE_LESS,
+	LIBFDATA_COMPARE_LESS,
 
 	/* The first value is less equal than the second value
 	 */
-        LIBFDATA_COMPARE_LESS_EQUAL,
+	LIBFDATA_COMPARE_LESS_EQUAL,
 
 	/* The first and second values are equal
 	 */
-        LIBFDATA_COMPARE_EQUAL,
+	LIBFDATA_COMPARE_EQUAL,
 
 	/* The first value is greater than the second value
 	 */
-        LIBFDATA_COMPARE_GREATER,
+	LIBFDATA_COMPARE_GREATER,
 
 	/* The first value is greater equal than the second value
 	 */
-        LIBFDATA_COMPARE_GREATER_EQUAL
+	LIBFDATA_COMPARE_GREATER_EQUAL
 };
 
 /* The range flag definitions
@@ -142,22 +142,22 @@ enum LIBFDATA_RANGE_FLAGS
 {
 	/* The range is sparse
 	 */
-        LIBFDATA_RANGE_FLAG_IS_SPARSE					= 0x00000001UL,
+	LIBFDATA_RANGE_FLAG_IS_SPARSE					= 0x00000001UL,
 
 	/* The range is compressed
 	 */
-        LIBFDATA_RANGE_FLAG_IS_COMPRESSED				= 0x00000002UL,
+	LIBFDATA_RANGE_FLAG_IS_COMPRESSED				= 0x00000002UL,
 
 	/* User defined flags
 	 */
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_1				= 0x00000100UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_2				= 0x00000200UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_3				= 0x00000400UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_4				= 0x00000800UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_5				= 0x00001000UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_6				= 0x00002000UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_7				= 0x00004000UL,
-        LIBFDATA_RANGE_FLAG_USER_DEFINED_8				= 0x00008000UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_1				= 0x00000100UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_2				= 0x00000200UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_3				= 0x00000400UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_4				= 0x00000800UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_5				= 0x00001000UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_6				= 0x00002000UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_7				= 0x00004000UL,
+	LIBFDATA_RANGE_FLAG_USER_DEFINED_8				= 0x00008000UL
 };
 
 #define LIBFDATA_RANGE_FLAG_MAXIMUM \
@@ -169,11 +169,11 @@ enum LIBFDATA_READ_FLAGS
 {
 	/* Flag to indicate cached data should be ignored
 	 */
-        LIBFDATA_READ_FLAG_IGNORE_CACHE					= 0x01,
+	LIBFDATA_READ_FLAG_IGNORE_CACHE					= 0x01,
 
 	/* Internal flag to indicate data should not be cached
 	 */
-        LIBFDATA_READ_FLAG_NO_CACHE					= 0x80
+	LIBFDATA_READ_FLAG_NO_CACHE					= 0x80
 };
 
 /* The tree node flag definitions

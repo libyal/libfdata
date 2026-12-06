@@ -72,7 +72,8 @@ int fdata_test_notify_set_stream(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	/* TODO test libcnotify_stream_set failure
+	 */
 
 	return( 1 );
 
@@ -177,7 +178,8 @@ int fdata_test_notify_stream_close(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	/* TODO test libcnotify_stream_close failure
+	 */
 
 	return( 1 );
 
@@ -207,19 +209,19 @@ int main(
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_set_verbose",
-	 fdata_test_notify_set_verbose )
+	 fdata_test_notify_set_verbose );
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_set_stream",
-	 fdata_test_notify_set_stream )
+	 fdata_test_notify_set_stream );
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_stream_open",
-	 fdata_test_notify_stream_open )
+	 fdata_test_notify_stream_open );
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_stream_close",
-	 fdata_test_notify_stream_close )
+	 fdata_test_notify_stream_close );
 
 	return( EXIT_SUCCESS );
 

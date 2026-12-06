@@ -627,7 +627,8 @@ int libfdata_segments_array_append_segment(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	*data_size += segment_size;
 
 	return( 1 );
@@ -763,7 +764,8 @@ int libfdata_segments_array_calculate_mapped_ranges(
 			 mapped_offset + segment_size,
 			 segment_size );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( libfdata_mapped_range_set(
 		     mapped_range,
 		     mapped_offset,
@@ -848,7 +850,7 @@ int libfdata_segments_array_get_data_range_at_offset(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid number of segments value out of bounds.",
 		 function );
 
@@ -889,7 +891,8 @@ int libfdata_segments_array_get_data_range_at_offset(
 
 			return( -1 );
 		}
-/* TODO what about compressed data ranges */
+		/* TODO what about compressed data ranges
+		 */
 		if( (size64_t) value_offset < segment_size )
 		{
 			*segment_data_offset = value_offset;
@@ -903,7 +906,7 @@ int libfdata_segments_array_get_data_range_at_offset(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid segment index value out of bounds.",
 		 function );
 

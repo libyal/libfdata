@@ -25,6 +25,7 @@ check_PROGRAMS = \
 	fdata_test_notify \
 	fdata_test_range \
 	fdata_test_range_list \
+	fdata_test_segments_array \
 	fdata_test_stream \
 	fdata_test_support \
 	fdata_test_vector
@@ -131,6 +132,20 @@ fdata_test_range_list_SOURCES = \
 
 fdata_test_range_list_LDADD = \
 	../libfdata/libfdata.la \
+	@LIBCERROR_LIBADD@
+
+fdata_test_segments_array_SOURCES = \
+	fdata_test_libcdata.h \
+	fdata_test_libcerror.h \
+	fdata_test_libfdata.h \
+	fdata_test_macros.h \
+	fdata_test_memory.c fdata_test_memory.h \
+	fdata_test_segments_array.c \
+	fdata_test_unused.h
+
+fdata_test_segments_array_LDADD = \
+	../libfdata/libfdata.la \
+	@LIBCDATA_LIBADD@ \
 	@LIBCERROR_LIBADD@
 
 fdata_test_stream_SOURCES = \

@@ -404,7 +404,8 @@ int libfdata_list_clone(
 			goto on_error;
 		}
 	}
-/* TODO set destination list in destination elements */
+	/* TODO set destination list in destination elements
+	 */
 	if( libcdata_array_clone(
 	     &( internal_destination_list->elements_array ),
 	     internal_source_list->elements_array,
@@ -2056,7 +2057,7 @@ int libfdata_list_get_element_mapped_range(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve values from mapped range: %d.",
 		 function,
 		 element_index );
@@ -2603,7 +2604,7 @@ int libfdata_list_set_element_by_index_with_mapped_size(
 		internal_list->size  += mapped_size;
 		internal_list->flags |= LIBFDATA_FLAG_CALCULATE_MAPPED_RANGES;
 	}
-        else if( previous_mapped_size != mapped_size )
+	else if( previous_mapped_size != mapped_size )
 	{
 		if( previous_mapped_size != 0 )
 		{
@@ -3266,7 +3267,7 @@ int libfdata_list_get_element_index_at_offset(
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to retrieve values from mapped range: %d.",
 			 function,
 			 search_element_index );
@@ -3352,7 +3353,7 @@ int libfdata_list_get_element_index_at_offset(
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 				 "%s: unable to retrieve values from mapped range: %d.",
 				 function,
 				 search_element_index );
@@ -3774,7 +3775,7 @@ int libfdata_list_get_element_value(
 	libfdata_internal_list_t *internal_list = NULL;
 	static char *function                   = "libfdata_list_get_element_value";
 	size64_t element_data_size              = 0;
-        off64_t cache_value_offset              = (off64_t) -1;
+	off64_t cache_value_offset              = (off64_t) -1;
 	off64_t element_data_offset             = 0;
 	int64_t cache_value_timestamp           = 0;
 	int64_t element_timestamp               = 0;

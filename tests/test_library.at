@@ -31,4 +31,4 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [area cache error list list_element mapped_range notify range range_list stream support vector])
+  [area cache error list list_element mapped_range notify range range_list segments_array stream support vector])

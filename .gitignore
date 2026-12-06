@@ -1,6 +1,6 @@
 # Files to ignore by git
 #
-# Version: 20260604
+# Version: 20261031
 
 # Generic auto-generated build files
 *~
@@ -142,6 +142,7 @@ stamp-h[1-9]
 /tests/fdata_test_notify
 /tests/fdata_test_range
 /tests/fdata_test_range_list
+/tests/fdata_test_segments_array
 /tests/fdata_test_stream
 /tests/fdata_test_support
 /tests/fdata_test_vector

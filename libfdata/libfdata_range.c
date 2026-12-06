@@ -84,7 +84,12 @@ int libfdata_range_initialize(
 		 "%s: unable to clear range.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *range );
+
+		*range = NULL;
+
+		return( -1 );
 	}
 	( *range )->file_index = -1;
 	( *range )->offset     = (off64_t) -1;

@@ -300,7 +300,8 @@ int libfdata_list_set_element_by_index_with_mapped_size(
      size64_t mapped_size,
      libcerror_error_t **error );
 
-/* TODO libfdata_list_prepend_element_with_mapped_size */
+/* TODO libfdata_list_prepend_element_with_mapped_size
+ */
 
 LIBFDATA_EXTERN \
 int libfdata_list_append_element_with_mapped_size(
@@ -346,7 +347,8 @@ int libfdata_list_get_element_at_offset(
      uint32_t *element_flags,
      libcerror_error_t **error );
 
-/* TODO add libfdata_list_set_element_at_offset */
+/* TODO add libfdata_list_set_element_at_offset
+ */
 
 /* List element value functions
  */

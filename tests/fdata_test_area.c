@@ -730,7 +730,9 @@ int fdata_test_area_clone(
 	libcerror_error_t *error          = NULL;
 	libfdata_area_t *destination_area = NULL;
 	libfdata_area_t *source_area      = NULL;
+	int data_handle_value             = 1;
 	int result                        = 0;
+	int segment_index                 = 0;
 
 	/* Initialize test
 	 */
@@ -964,199 +966,195 @@ int fdata_test_area_clone(
 
 	/* Test clone with data_handle
 	 */
-	{
-		int data_handle_value = 1;
-		int segment_index     = 0;
+	result = libfdata_area_initialize(
+	          &source_area,
+	          128,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_area_data_handle_free_function,
+	          &fdata_test_area_data_handle_clone_function,
+	          &fdata_test_area_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		result = libfdata_area_initialize(
-		          &source_area,
-		          128,
-		          (intptr_t *) &data_handle_value,
-		          &fdata_test_area_data_handle_free_function,
-		          &fdata_test_area_data_handle_clone_function,
-		          &fdata_test_area_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_area_append_segment(
+	          source_area,
+	          &segment_index,
+	          1,
+	          1024,
+	          2048,
+	          0,
+	          &error );
 
-		result = libfdata_area_append_segment(
-		          source_area,
-		          &segment_index,
-		          1,
-		          1024,
-		          2048,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_area_clone(
+	          &destination_area,
+	          source_area,
+	          &error );
 
-		result = libfdata_area_clone(
-		          &destination_area,
-		          source_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_area",
+	 destination_area );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "destination_area",
-		 destination_area );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
+	result = libfdata_area_free(
+	          &destination_area,
+	          &error );
 
-		result = libfdata_area_free(
-		          &destination_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Test clone with clone_data_handle failing
+	 */
+	fdata_test_area_data_handle_clone_function_return_value = -1;
 
-		/* Test clone with clone_data_handle failing
-		 */
-		fdata_test_area_data_handle_clone_function_return_value = -1;
+	result = libfdata_area_clone(
+	          &destination_area,
+	          source_area,
+	          &error );
 
-		result = libfdata_area_clone(
-		          &destination_area,
-		          source_area,
-		          &error );
+	fdata_test_area_data_handle_clone_function_return_value = 1;
 
-		fdata_test_area_data_handle_clone_function_return_value = 1;
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_area",
+	 destination_area );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "destination_area",
-		 destination_area );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_area_free(
+	          &source_area,
+	          &error );
 
-		result = libfdata_area_free(
-		          &source_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Test clone with missing free_data_handle
+	 */
+	result = libfdata_area_initialize(
+	          &source_area,
+	          128,
+	          (intptr_t *) &data_handle_value,
+	          NULL,
+	          &fdata_test_area_data_handle_clone_function,
+	          &fdata_test_area_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		/* Test clone with missing free_data_handle
-		 */
-		result = libfdata_area_initialize(
-		          &source_area,
-		          128,
-		          (intptr_t *) &data_handle_value,
-		          NULL,
-		          &fdata_test_area_data_handle_clone_function,
-		          &fdata_test_area_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_area_clone(
+	          &destination_area,
+	          source_area,
+	          &error );
 
-		result = libfdata_area_clone(
-		          &destination_area,
-		          source_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_area",
+	 destination_area );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "destination_area",
-		 destination_area );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_area_free(
+	          &source_area,
+	          &error );
 
-		result = libfdata_area_free(
-		          &source_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	/* Test clone with missing clone_data_handle
+	 */
+	result = libfdata_area_initialize(
+	          &source_area,
+	          128,
+	          (intptr_t *) &data_handle_value,
+	          &fdata_test_area_data_handle_free_function,
+	          NULL,
+	          &fdata_test_area_read_element_data,
+	          NULL,
+	          0,
+	          &error );
 
-		/* Test clone with missing clone_data_handle
-		 */
-		result = libfdata_area_initialize(
-		          &source_area,
-		          128,
-		          (intptr_t *) &data_handle_value,
-		          &fdata_test_area_data_handle_free_function,
-		          NULL,
-		          &fdata_test_area_read_element_data,
-		          NULL,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_area_clone(
+	          &destination_area,
+	          source_area,
+	          &error );
 
-		result = libfdata_area_clone(
-		          &destination_area,
-		          source_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "destination_area",
+	 destination_area );
 
-		FDATA_TEST_ASSERT_IS_NULL(
-		 "destination_area",
-		 destination_area );
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		FDATA_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	libcerror_error_free(
+	 &error );
 
-		libcerror_error_free(
-		 &error );
+	result = libfdata_area_free(
+	          &source_area,
+	          &error );
 
-		result = libfdata_area_free(
-		          &source_area,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-	}
 	return( 1 );
 
 on_error:
@@ -3067,6 +3065,7 @@ int fdata_test_area_set_element_value_at_offset(
 	libfdata_cache_t *cache    = NULL;
 	size64_t element_data_size = 0;
 	int result                 = 0;
+	int segment_index          = 0;
 	int value1                 = 1;
 
 	/* Initialize test
@@ -3137,37 +3136,34 @@ int fdata_test_area_set_element_value_at_offset(
 	libcerror_error_free(
 	 &error );
 
-	{
-		int segment_index = 0;
+	result = libfdata_area_append_segment(
+	          area,
+	          &segment_index,
+	          1,
+	          1024,
+	          1024,
+	          0,
+	          &error );
 
-		result = libfdata_area_append_segment(
-		          area,
-		          &segment_index,
-		          1,
-		          1024,
-		          1024,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
+	result = libfdata_area_append_segment(
+	          area,
+	          &segment_index,
+	          1,
+	          2048,
+	          1024,
+	          0,
+	          &error );
 
-		result = libfdata_area_append_segment(
-		          area,
-		          &segment_index,
-		          1,
-		          2048,
-		          1024,
-		          0,
-		          &error );
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		FDATA_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-	}
 	/* Test regular cases
 	 */
 	result = libfdata_area_set_element_value_at_offset(
@@ -3327,6 +3323,30 @@ int fdata_test_area_set_element_value_at_offset(
 	          &error );
 
 	( (libfdata_internal_area_t *) area )->element_data_size = element_data_size;
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Error case: offset out of bounds
+	 */
+	result = libfdata_area_set_element_value_at_offset(
+	          area,
+	          NULL,
+	          (libfdata_cache_t *) cache,
+	          4096,
+	          (intptr_t *) &value1,
+	          &fdata_test_area_element_value_free_function,
+	          0,
+	          &error );
 
 	FDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
