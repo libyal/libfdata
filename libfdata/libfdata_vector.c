@@ -1102,7 +1102,8 @@ int libfdata_vector_get_element_index_at_offset(
 		 element_value_offset );
 	}
 #endif
-	if( internal_vector->size == 0 )
+	if( ( internal_vector->size == 0 )
+	 || ( (size64_t) element_value_offset >= internal_vector->size ) )
 	{
 		return( 0 );
 	}
@@ -1120,9 +1121,24 @@ int libfdata_vector_get_element_index_at_offset(
 
 		return( -1 );
 	}
+	if( number_of_segments == 0 )
+	{
+		return( 0 );
+	}
 	/* This assumes a fairly even distribution of the sizes of the segments
 	 */
-	initial_segment_index = (int) ( ( number_of_segments * element_value_offset ) / internal_vector->size );
+	if( (size64_t) element_value_offset <= ( (size64_t) INT64_MAX / (size64_t) number_of_segments ) )
+	{
+		initial_segment_index = (int) ( ( (size64_t) number_of_segments * (size64_t) element_value_offset ) / internal_vector->size );
+	}
+	else
+	{
+		initial_segment_index = (int) ( (size64_t) element_value_offset / ( internal_vector->size / (size64_t) number_of_segments ) );
+	}
+	if( initial_segment_index >= number_of_segments )
+	{
+		initial_segment_index = number_of_segments - 1;
+	}
 
 	/* Look for the corresponding segment upwards in the array
 	 */

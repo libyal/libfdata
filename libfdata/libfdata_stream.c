@@ -1118,7 +1118,8 @@ int libfdata_stream_get_segment_index_at_offset(
 	{
 		stream_size = internal_stream->size;
 	}
-	if( stream_size == 0 )
+	if( ( stream_size == 0 )
+	 || ( (size64_t) offset >= stream_size ) )
 	{
 		return( 0 );
 	}
@@ -1136,9 +1137,24 @@ int libfdata_stream_get_segment_index_at_offset(
 
 		return( -1 );
 	}
+	if( number_of_segments == 0 )
+	{
+		return( 0 );
+	}
 	/* This assumes a fairly even distribution of the sizes of the segments
 	 */
-	initial_segment_index = (int) ( ( number_of_segments * offset ) / stream_size );
+	if( (size64_t) offset <= ( (size64_t) INT64_MAX / (size64_t) number_of_segments ) )
+	{
+		initial_segment_index = (int) ( ( (size64_t) number_of_segments * (size64_t) offset ) / stream_size );
+	}
+	else
+	{
+		initial_segment_index = (int) ( (size64_t) offset / ( stream_size / (size64_t) number_of_segments ) );
+	}
+	if( initial_segment_index >= number_of_segments )
+	{
+		initial_segment_index = number_of_segments - 1;
+	}
 
 	/* Look for the corresponding segment upwards in the array
 	 */

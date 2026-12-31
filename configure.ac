@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libfdata],
-  [20261217],
+  [20261231],
   [https://github.com/libyal/libfdata/issues])
 
 AC_CONFIG_SRCDIR(

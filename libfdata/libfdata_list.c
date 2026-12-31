@@ -3232,9 +3232,24 @@ int libfdata_list_get_element_index_at_offset(
 		 number_of_elements );
 	}
 #endif
+	if( number_of_elements == 0 )
+	{
+		return( 0 );
+	}
 	/* This assumes a fairly even distribution of the sizes of the elements
 	 */
-	initial_element_index = (int) ( ( number_of_elements * list_offset ) / internal_list->size );
+	if( (size64_t) list_offset <= ( (size64_t) INT64_MAX / (size64_t) number_of_elements ) )
+	{
+		initial_element_index = (int) ( ( (size64_t) number_of_elements * (size64_t) list_offset ) / internal_list->size );
+	}
+	else
+	{
+		initial_element_index = (int) ( (size64_t) list_offset / ( internal_list->size / (size64_t) number_of_elements ) );
+	}
+	if( initial_element_index >= number_of_elements )
+	{
+		initial_element_index = number_of_elements - 1;
+	}
 
 	/* Look for the corresponding element upwards in the array
 	 */

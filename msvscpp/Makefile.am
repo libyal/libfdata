@@ -8,6 +8,7 @@ MSVSCPP_FILES = \
 	fdata_test_notify/fdata_test_notify.vcproj \
 	fdata_test_range/fdata_test_range.vcproj \
 	fdata_test_range_list/fdata_test_range_list.vcproj \
+	fdata_test_segments_array/fdata_test_segments_array.vcproj \
 	fdata_test_stream/fdata_test_stream.vcproj \
 	fdata_test_support/fdata_test_support.vcproj \
 	fdata_test_vector/fdata_test_vector.vcproj \

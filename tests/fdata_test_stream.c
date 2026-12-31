@@ -2673,10 +2673,6 @@ int fdata_test_stream_get_segment_index_at_offset(
 	 "error",
 	 error );
 
-#if defined( TODO )
-	/* TODO fix libfdata_stream_get_segment_index_at_offset
-	 * libcdata_array_get_entry_by_index: invalid entry index value out of bounds.
-	 */
 	result = libfdata_stream_get_segment_index_at_offset(
 	          stream,
 	          4096,
@@ -2692,7 +2688,106 @@ int fdata_test_stream_get_segment_index_at_offset(
 	FDATA_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-#endif /* defined( TODO ) */
+
+	/* Clean up
+	 */
+	result = libfdata_stream_free(
+	          &stream,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "stream",
+	 stream );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test large offset without signed integer overflow
+	 */
+	result = libfdata_stream_initialize(
+	          &stream,
+	          NULL,
+	          &fdata_test_stream_data_handle_free_function,
+	          &fdata_test_stream_data_handle_clone_function,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          0,
+	          0,
+	          4096,
+	          0,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_append_segment(
+	          stream,
+	          &segment_index,
+	          0,
+	          0,
+	          (size64_t) 5000000000000000000ULL,
+	          LIBFDATA_RANGE_FLAG_IS_SPARSE,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_get_segment_index_at_offset(
+	          stream,
+	          (off64_t) 4918494846933117440LL,
+	          &segment_index,
+	          &segment_data_offset,
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "segment_index",
+	 segment_index,
+	 1 );
+
+	FDATA_TEST_ASSERT_EQUAL_INT64(
+	 "segment_data_offset",
+	 (int64_t) segment_data_offset,
+	 (int64_t) ( 4918494846933117440LL - 4096 ) );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
