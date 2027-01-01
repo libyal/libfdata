@@ -1,7 +1,7 @@
 /*
  * Library notification functions test program
  *
- * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -23,6 +23,20 @@
 #include <file_stream.h>
 #include <types.h>
 
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+#if !defined( __USE_GNU )
+#define __USE_GNU
+#define FDATA_TEST_DEFINITION_GNU
+#endif
+
+#include <dlfcn.h>
+
+#if defined( FDATA_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef FDATA_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
+
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
@@ -31,6 +45,52 @@
 #include "fdata_test_libfdata.h"
 #include "fdata_test_macros.h"
 #include "fdata_test_unused.h"
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && !defined( LIBFDATA_DLL_IMPORT )
+#define HAVE_FDATA_TEST_FUNCTION_HOOK	1
+#endif
+
+#if defined( HAVE_FDATA_TEST_FUNCTION_HOOK )
+
+static int (*fdata_test_real_fclose)( FILE * ) = NULL;
+int fdata_test_fclose_attempts_before_fail     = -1;
+
+/* Custom fclose for testing error cases
+ * Returns 0 if successful or EOF on error
+ */
+int fclose(
+     FILE *stream )
+{
+	int result = 0;
+
+	if( fdata_test_real_fclose == NULL )
+	{
+		fdata_test_real_fclose = dlsym(
+		                          RTLD_NEXT,
+		                          "fclose" );
+
+		if( fdata_test_real_fclose == NULL )
+		{
+			return( EOF );
+		}
+	}
+	if( fdata_test_fclose_attempts_before_fail == 0 )
+	{
+		fdata_test_fclose_attempts_before_fail = -1;
+
+		return( EOF );
+	}
+	else if( fdata_test_fclose_attempts_before_fail > 0 )
+	{
+		fdata_test_fclose_attempts_before_fail--;
+	}
+	result = fdata_test_real_fclose(
+	          stream );
+
+	return( result );
+}
+
+#endif /* defined( HAVE_FDATA_TEST_FUNCTION_HOOK ) */
 
 /* Tests the libfdata_notify_set_verbose function
  * Returns 1 if successful or 0 if not
@@ -70,13 +130,69 @@ int fdata_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( HAVE_FDATA_TEST_FUNCTION_HOOK )
+
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libfdata_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fdata_test_fclose_attempts_before_fail = 0;
+
+	result = libfdata_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( fdata_test_fclose_attempts_before_fail != -1 )
+	{
+		fdata_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libfdata_notify_stream_close(
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FDATA_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
 on_error:
+#if defined( HAVE_FDATA_TEST_FUNCTION_HOOK )
+	fdata_test_fclose_attempts_before_fail = -1;
+#endif
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -175,13 +291,68 @@ int fdata_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( HAVE_FDATA_TEST_FUNCTION_HOOK )
+
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libfdata_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fdata_test_fclose_attempts_before_fail = 0;
+
+	result = libfdata_notify_stream_close(
+	          &error );
+
+	if( fdata_test_fclose_attempts_before_fail != -1 )
+	{
+		fdata_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libfdata_notify_stream_close(
+	          &error );
+
+	FDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FDATA_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
 on_error:
+#if defined( HAVE_FDATA_TEST_FUNCTION_HOOK )
+	fdata_test_fclose_attempts_before_fail = -1;
+#endif
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -207,23 +378,22 @@ int main(
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_set_verbose",
-	 fdata_test_notify_set_verbose )
+	 fdata_test_notify_set_verbose );
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_set_stream",
-	 fdata_test_notify_set_stream )
+	 fdata_test_notify_set_stream );
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_stream_open",
-	 fdata_test_notify_stream_open )
+	 fdata_test_notify_stream_open );
 
 	FDATA_TEST_RUN(
 	 "libfdata_notify_stream_close",
-	 fdata_test_notify_stream_close )
+	 fdata_test_notify_stream_close );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-
